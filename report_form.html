@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отчёт о выполнении</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 15px;
+}
+h2 {
+  text-align: center;
+  color: #333;
+}
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 8px;
+}
+input, button {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  margin-top: 4px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+button {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+  border: none;
+  margin-top: 15px;
+}
+button:hover {
+  background-color: #0056b3;
+}
+#qr-reader {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.readonly {
+  background: #e9ecef;
+}
+</style>
+</head>
+<body>
+
+<h2>Отчёт о выполнении работ</h2>
+
+<div id="qr-reader"></div>
+
+<form id="reportForm">
+  <label>Исполнитель</label>
+  <input type="text" name="executor" required>
+
+  <label>Операция</label>
+  <input type="text" name="operation" required>
+
+  <label>Количество выполненных деталей</label>
+  <input type="number" name="quantity" required>
+
+  <label>Норма времени (минут)</label>
+  <input type="text" name="time_norm">
+
+  <hr>
+  <label>Дата отчёта</label>
+  <input type="date" name="date" value="">
+  
+  <label>№ маршрутного листа</label>
+  <input type="text" name="ml_number" class="readonly" readonly>
+
+  <label>№ требования</label>
+  <input type="text" name="requirement" class="readonly" readonly>
+
+  <label>№ заказа</label>
+  <input type="text" name="order_number" class="readonly" readonly>
+
+  <label>Шифр детали</label>
+  <input type="text" name="code" class="readonly" readonly>
+
+  <label>Наименование детали</label>
+  <input type="text" name="part_name" class="readonly" readonly>
+
+  <label>Кол-во заготовок</label>
+  <input type="text" name="blanks_qty" class="readonly" readonly>
+
+  <label>Кол-во деталей</label>
+  <input type="text" name="details_qty" class="readonly" readonly>
+
+  <label>Длина заготовки</label>
+  <input type="text" name="length" class="readonly" readonly>
+
+  <label>Дата запуска</label>
+  <input type="text" name="start_date" class="readonly" readonly>
+
+  <label>Марка материала</label>
+  <input type="text" name="material" class="readonly" readonly>
+
+  <label>Сечение материала</label>
+  <input type="text" name="section" class="readonly" readonly>
+
+  <button type="submit">📤 Отправить отчёт</button>
+</form>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbzSPmtK4PJGyM_5LDNeHoE9Ia53VXksddOAmoQqpF8cefcgvIbWcTXuDNOFjzbLzZwBNw/exec";
+
+document.querySelector('[name="date"]').value = new Date().toISOString().split('T')[0];
+
+function onScanSuccess(decodedText) {
+  try {
+    const data = JSON.parse(decodedText);
+    document.querySelector('[name="ml_number"]').value = data.ml_number || '';
+    document.querySelector('[name="requirement"]').value = data.requirement || '';
+    document.querySelector('[name="order_number"]').value = data.order_number || '';
+    document.querySelector('[name="code"]').value = data.code || '';
+    document.querySelector('[name="part_name"]').value = data.part_name || '';
+    document.querySelector('[name="blanks_qty"]').value = data.blanks_qty || '';
+    document.querySelector('[name="details_qty"]').value = data.details_qty || '';
+    document.querySelector('[name="length"]').value = data.length || '';
+    document.querySelector('[name="start_date"]').value = data.start_date || '';
+    document.querySelector('[name="material"]').value = data.material || '';
+    document.querySelector('[name="section"]').value = data.section || '';
+    alert("✅ QR-код успешно считан!");
+  } catch (e) {
+    alert("Ошибка при чтении QR-кода — неверный формат.");
+  }
+}
+
+const html5QrCode = new Html5Qrcode("qr-reader");
+html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, onScanSuccess);
+
+document.getElementById("reportForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const formData = Object.fromEntries(new FormData(e.target));
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify(formData)
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.result === "success") alert("✅ Отчёт успешно отправлен!");
+    else alert("⚠️ Ошибка при сохранении в таблицу.");
+  })
+  .catch(err => alert("❌ Ошибка отправки: " + err));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отчёт о выполнении</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+<div class="container">
+  <h2>Отчёт о выполнении</h2>
+
+  <div id="qr-reader" style="display:block;"></div>
+  <p id="qr-hint">Сканируйте QR-код на маршрутном листе или откройте ссылку с параметрами.</p>
+
+  <form id="reportForm">
+    <label>Исполнитель</label>
+    <input type="text" name="executor" required>
+
+    <label>Рабочий центр</label>
+    <input type="text" name="work_center" required>
+
+    <label>Операция</label>
+    <input type="text" name="operation" required>
+
+    <label>Количество выполненных деталей</label>
+    <input type="number" name="quantity" required min="0">
+
+    <label>Норма времени (мин)</label>
+    <input type="number" name="time_norm" name="time_norm" min="0" step="any">
+
+    <hr>
+
+    <label>Дата отчёта</label>
+    <input type="date" name="date" id="dateField">
+
+    <label>№ маршрутного листа</label>
+    <input type="text" name="ml_number" class="readonly" readonly>
+
+    <label>№ требования</label>
+    <input type="text" name="requirement" class="readonly" readonly>
+
+    <label>№ заказа</label>
+    <input type="text" name="order_number" class="readonly" readonly>
+
+    <label>Шифр детали</label>
+    <input type="text" name="code" class="readonly" readonly>
+
+    <label>Наименование детали</label>
+    <input type="text" name="part_name" class="readonly" readonly>
+
+    <label>Кол-во заготовок</label>
+    <input type="text" name="blanks_qty" class="readonly" readonly>
+
+    <label>Кол-во деталей</label>
+    <input type="text" name="details_qty" class="readonly" readonly>
+
+    <label>Длина заготовки</label>
+    <input type="text" name="length" class="readonly" readonly>
+
+    <label>Дата запуска</label>
+    <input type="text" name="start_date" class="readonly" readonly>
+
+    <label>Марка материала</label>
+    <input type="text" name="material" class="readonly" readonly>
+
+    <label>Сечение материала</label>
+    <input type="text" name="section" class="readonly" readonly>
+
+    <button type="submit">📤 Отправить отчёт</button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
